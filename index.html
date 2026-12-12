@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Orbital Crew</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A 3D co-op space mission game that runs in your browser.">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- ============ In-flight HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="mission-panel">
+      <div id="m-title"></div>
+      <div id="m-obj"></div>
+      <div id="m-sub"></div>
+    </div>
+    <div id="crosshair"></div>
+    <div id="waypoint"><div class="wp-diamond"></div><div id="wp-label"></div></div>
+    <div id="prompt"></div>
+    <div id="radio"></div>
+    <div id="gauges">
+      <div class="g"><label>HULL</label><div class="bar"><i id="g-hull"></i></div></div>
+      <div class="g"><label>FUEL</label><div class="bar"><i id="g-fuel"></i></div></div>
+      <div class="g"><label>LASER</label><div class="bar"><i id="g-heat"></i></div></div>
+      <div id="speed"><b id="spd">0</b> m/s <span id="assist">ASSIST ON</span></div>
+    </div>
+    <canvas id="radar" width="320" height="320"></canvas>
+    <div id="damage-flash"></div>
+    <div id="role-chip"></div>
+    <div id="help-chip"><span class="key">H</span> CONTROLS <span class="key">Esc</span> PAUSE</div>
+    <div id="help" class="hidden"></div>
+  </div>
+
+  <!-- ============ Menus ============ -->
+  <div id="ui">
+    <!-- HOME / PAUSE -->
+    <section id="screen-home" class="screen">
+      <div class="home-left">
+        <div class="logo">
+          <div class="l1">ORBITAL</div>
+          <div class="l2">CREW</div>
+          <div class="logo-sub">CO-OP SPACE MISSIONS</div>
+          <div class="credit"><span class="cl"></span>DESIGNED BY <b>ARNAV K</b><span class="cl"></span></div>
+        </div>
+        <div id="paused-tag" class="pill hidden">PAUSED</div>
+        <button id="btn-resume" class="bigbtn hidden">RESUME</button>
+        <button id="btn-play" class="bigbtn">PLAY</button>
+        <button id="btn-friends" class="bigbtn friends">PLAY WITH FRIENDS</button>
+        <div class="btnrow">
+          <button class="mid" data-go="hangar">HANGAR</button>
+          <button class="mid" data-go="controls">CONTROLS</button>
+          <button class="mid" data-go="settings">SETTINGS</button>
+        </div>
+        <button id="btn-quit" class="link hidden">&#8962; Quit to main menu</button>
+      </div>
+      <aside class="manual">
+        <h3>FLIGHT MANUAL</h3>
+        <div id="manual-body"></div>
+        <div class="manual-note">Touchpad not responding while you hold keys? Steer with <span class="key s">I</span><span class="key s">J</span><span class="key s">K</span><span class="key s">L</span> instead.</div>
+      </aside>
+      <div class="ticker" id="ticker"></div>
+    </section>
+
+    <!-- MISSION SELECT -->
+    <section id="screen-missions" class="screen hidden">
+      <header class="bar-top"><button class="back" data-go="home">&#9664; BACK</button><h2>CHOOSE YOUR MISSION</h2><span class="sub">Nobody's the boss of you out here. Pick any job.</span></header>
+      <div id="missions"></div>
+    </section>
+
+    <!-- HANGAR -->
+    <section id="screen-hangar" class="screen hidden">
+      <header class="bar-top"><button class="back" data-go="home">&#9664; BACK</button><h2>HANGAR</h2></header>
+      <div class="hangar">
+        <div class="field wide">
+          <label class="lbl">CALLSIGN</label>
+          <input id="callsign" maxlength="14" spellcheck="false" autocomplete="off">
+          <label class="lbl">SHIP PAINT</label>
+          <div id="swatches"></div>
+          <p class="hint">Your callsign and colour are what your crewmates see in multiplayer.</p>
+          <label class="lbl">PILOT ROLE <span class="opt">(optional, change any time)</span></label>
+          <div id="roles"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section id="screen-controls" class="screen hidden">
+      <header class="bar-top"><button class="back" data-go="home">&#9664; BACK</button><h2>CONTROLS</h2></header>
+      <div id="controls-sheet"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen hidden">
+      <header class="bar-top"><button class="back" data-go="home">&#9664; BACK</button><h2>SETTINGS</h2></header>
+      <div class="hangar">
+        <div class="field">
+          <label class="lbl">VOLUME</label>
+          <input id="volume" type="range" min="0" max="100" value="60">
+          <label class="lbl">MOUSE / TOUCHPAD SENSITIVITY</label>
+          <input id="sens" type="range" min="30" max="300" value="100">
+          <label class="check"><input id="invert" type="checkbox"> Invert vertical look</label>
+          <label class="check"><input id="fx" type="checkbox" checked> Cinematic effects (bloom, grain, speed blur)</label>
+          <label class="lbl">RESOLUTION</label>
+          <select id="scale"><option value="1">Full</option><option value="0.75">75% (faster)</option><option value="0.5">50% (fastest)</option></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="screen-result" class="screen hidden">
+      <div class="result">
+        <div id="res-title">MISSION COMPLETE</div>
+        <div id="res-rank">S</div>
+        <div id="res-lines"></div>
+        <div id="res-awards"></div>
+        <div class="btnrow">
+          <button id="res-again" class="bigbtn">PLAY AGAIN</button>
+          <button class="mid" data-go="missions">MISSIONS</button>
+          <button class="mid" data-go="home">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOBBY / MULTIPLAYER (stage 2) -->
+    <section id="screen-lobby" class="screen hidden"></section>
+  </div>
+
+  <script src="config.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
