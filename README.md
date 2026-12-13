@@ -4,6 +4,8 @@ A 3D co-op space-mission game that runs in the browser. Fly solo, or create a ro
 
 **Designed by Arnav K.**
 
+**Play it: https://aktftsilentwizard17.github.io/orbital-crew/**
+
 ## Status
 | Stage | What | State |
 |---|---|---|
