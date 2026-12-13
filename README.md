@@ -36,6 +36,11 @@ Everything is also shown in-game (menu, pause screen, and `H` while flying).
 * Fire: left click or `F` · Flight assist `Z` · Help `H` · Mute `M` · Pause `Esc`
 * Multiplayer: `T` chat, `1`-`4` quick call-outs
 
+## Share
+The SHARE button (home, result screen, and INVITE FRIENDS in the lobby) opens a share sheet: WhatsApp, Instagram Story, X, Reddit, copy link, save image, and the phone's native share menu.
+It builds a 9:16 story card from a real screenshot of the game (with your rank and score after a mission, or the room code for invites). Link previews use `assets/og.png`.
+Debug: `?card=og|story|modal` shows the generated cards.
+
 ## Roles and co-op missions (Stage 3)
 
 Pick an optional role in the Hangar or the multiplayer lobby: **Gunner** (harder, cooler lasers + aim assist), **Engineer** (hold `R` near a crewmate to repair/refuel them),

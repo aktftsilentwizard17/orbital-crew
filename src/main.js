@@ -17,6 +17,7 @@ import { ROLES, roleOf, cleanRole, applyRole, BeamPool } from './roles.js';
 import { createProps } from './props.js';
 import { createStats } from './stats.js';
 import { createPebble } from './pebble.js';
+import { createShare } from './share.js';
 import { initMultiplayer } from './multiplayer.js';
 import { run as runSelfTest } from './selftest.js';
 
@@ -141,6 +142,16 @@ world.events.onAsteroidDestroyed = (p, r) => {
 // ---------- menus ----------
 const rankOf = (s) => (s >= 900 ? 'S' : s >= 700 ? 'A' : s >= 450 ? 'B' : 'C');
 
+let lastResult = {};
+function captureShot() {
+  if (NOFX) renderer.render(scene, camera); else composer.render();
+  const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
+  c.getContext('2d').drawImage(canvas, 0, 0);
+  return c;
+}
+const share = createShare({ capture: captureShot, getProfile: () => profile });
+window.__share = (o) => share.open(o);
+
 const ui = createUI({
   missions: MISSIONS, profile, ship,
   cb: {
@@ -150,6 +161,7 @@ const ui = createUI({
     again: () => { if (window.__mpActive?.()) window.__mpLobby?.(); else startMission(missionMeta); },
     settings: () => applySettings(),
     friends: () => window.__openLobby?.(),
+    share: (withResult) => share.open(withResult ? lastResult : {}),
     profileChanged: () => window.__profileChanged?.(),
   },
 });
@@ -240,6 +252,7 @@ function endMission(success, info) {
     audio.fail();
     lines = [info.reason];
   }
+  lastResult = success ? { score: info.score, rank, title: missionMeta.title, role: profile.role } : {};
   ui.showResult({ success, title: success ? 'MISSION COMPLETE' : 'MISSION FAILED', rank, lines, awards: stats.awards(profile.callsign) });
   props.clear(); beams.begin(); beams.end();
   window.__onMissionEnd?.(success, info);
@@ -489,6 +502,7 @@ if (params.has('cam')) {
   if (params.get('shot') === 'help') setTimeout(() => ui.toggleHelp(true), 1500);
 } else {
   ui.open('home');
+  if (params.has('card')) { if (params.get('card') !== 'modal') ui.hide(); setTimeout(() => share.debugCard(params.get('card')), 4000); }
   if (params.has('screen')) ui.show(params.get('screen'));   // debug: ?screen=hangar|missions|controls
 }
 frame();

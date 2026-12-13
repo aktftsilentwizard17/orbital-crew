@@ -159,6 +159,8 @@ export function createUI({ missions, profile, ship, cb }) {
   $('btn-resume').onclick = () => cb.resume();
   $('btn-quit').onclick = () => cb.quit();
   $('btn-friends').onclick = () => cb.friends?.();
+  $('btn-share').onclick = () => cb.share?.();
+  $('res-share').onclick = () => cb.share?.(true);
   $('res-again').onclick = () => cb.again();
 
   let tipI = Math.floor(Math.random() * TIPS.length);

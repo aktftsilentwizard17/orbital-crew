@@ -78,12 +78,14 @@ export function initMultiplayer(g, opts = {}) {
       <p class="hint" id="lb-msg">${lobbyMsg}</p>
       <div class="btnrow" style="margin-top:14px;align-items:center">
         ${host ? '<button class="bigbtn" id="lb-start" style="font-size:28px">START</button>' : '<span class="hint">Waiting for the host to start...</span>'}
+        <button class="mid share" id="lb-invite">&#10148; INVITE FRIENDS</button>
         <button class="back" id="lb-leave">LEAVE</button>
       </div></div>`;
     $('lb-roomcode').onclick = () => { navigator.clipboard?.writeText(link); lobbyMsg = 'Invite link copied!'; $('lb-msg').textContent = lobbyMsg; };
     el.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => net.pick(b.dataset.m); });
     el.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { profile.role = b.dataset.r; localStorage.setItem('oc_role', profile.role); ui.buildRoles?.(); net.profile(profile.callsign, profile.color, profile.role); }; });
     if (host) $('lb-start').onclick = () => net.start();
+    $('lb-invite').onclick = () => window.__share?.({ room: net.room });
     $('lb-leave').onclick = () => { leaveRoom(); renderLobby(); };
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
