@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: orbital-crew-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://aktftsilentwizard17.github.io
